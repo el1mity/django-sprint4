@@ -4,8 +4,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Ключ только для локального учебного проекта.
 SECRET_KEY = 'django-insecure-blogicum-local-study-project-only'
-DEBUG = True
+DEBUG = False
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+CSRF_FAILURE_VIEW = 'pages.views.csrf_failure'
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -17,6 +18,7 @@ INSTALLED_APPS = [
     'blog.apps.BlogConfig',
     'pages.apps.PagesConfig',
     'core',
+    'django_bootstrap5',
 ]
 
 MIDDLEWARE = [
