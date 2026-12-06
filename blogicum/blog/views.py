@@ -1,7 +1,16 @@
-from django.shortcuts import render, get_object_or_404
-from blog.models import Post, Category
+from django.shortcuts import render, get_object_or_404, redirect
+from .models import Post, Category
 from django.utils import timezone
 from django.core.paginator import Paginator
+from .forms import RegistrationForm
+
+
+def registration(request):
+    form = RegistrationForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        return redirect('login')
+    return render(request, 'registration/registration_form.html', {'form': form})
 
 
 def filter_published(queryset):
@@ -34,7 +43,8 @@ def category_posts(request, category_slug):
     category = get_object_or_404(Category, slug=category_slug,
                                  is_published=True)
     posts = filter_published(
-        category.posts.select_related('location', 'author').order_by('-pub_date'))
+        category.posts.select_related('location', 'author'
+                                      ).order_by('-pub_date'))
     paginator = Paginator(posts, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
