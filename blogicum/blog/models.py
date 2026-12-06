@@ -51,6 +51,12 @@ class Post(MyBaseModel):
         Category, on_delete=models.SET_NULL,
         verbose_name='Категория', null=True, related_name='posts'
     )
+    image = models.ImageField(
+        upload_to='posts/',
+        blank=True,
+        null=True,
+        verbose_name='Изображение'
+    )
 
     class Meta:
         verbose_name = 'публикация'
