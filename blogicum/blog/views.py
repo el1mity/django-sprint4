@@ -53,7 +53,7 @@ def edit_profile(request):
     if form.is_valid():
         form.save()
         return redirect('blog:profile', username=request.user.username)
-    return render(request, 'registration/registration_form.html',
+    return render(request, 'blog/user.html',
                   {'form': form})
 
 
