@@ -2,8 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from .models import Post, Category, Comment
 from django.utils import timezone
 from django.core.paginator import Paginator
-from django.contrib.auth.forms import UserChangeForm
-from .forms import RegistrationForm, PostForm, CommentForm
+from .forms import RegistrationForm, PostForm, CommentForm, ProfileEditForm
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
@@ -12,6 +11,8 @@ User = get_user_model()
 
 
 def registration(request):
+    if request.user.is_authenticated:
+        return redirect('blog:index')
     form = RegistrationForm(request.POST or None)
     if form.is_valid():
         form.save()
@@ -48,7 +49,7 @@ def profile(request, username):
 
 @login_required
 def edit_profile(request):
-    form = UserChangeForm(request.POST or None, instance=request.user)
+    form = ProfileEditForm(request.POST or None, instance=request.user)
     if form.is_valid():
         form.save()
         return redirect('blog:profile', username=request.user.username)
