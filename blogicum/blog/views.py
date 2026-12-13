@@ -63,6 +63,7 @@ def create_post(request):
     if form.is_valid():
         post = form.save(commit=False)
         post.author = request.user
+        post.is_hidden_by_author = not form.cleaned_data['is_published']
         post.save()
         return redirect('blog:profile', username=request.user.username)
     return render(request, 'blog/create.html', {'form': form})
@@ -73,9 +74,15 @@ def edit_post(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
     if request.user != post.author:
         return redirect('blog:post_detail', id=post_id)
+    if post.is_hidden_by_admin:
+        return redirect('blog:post_detail', id=post_id)
     form = PostForm(request.POST or None, request.FILES or None, instance=post)
     if form.is_valid():
-        form.save()
+        if form.has_changed():
+            post = form.save(commit=False)
+            post.is_hidden_by_author = not form.cleaned_data['is_published']
+            post.edited_at = timezone.now()
+            post.save()
         return redirect('blog:post_detail', id=post_id)
     return render(request, 'blog/create.html', {'form': form})
 
@@ -95,13 +102,23 @@ def delete_post(request, post_id):
 @login_required
 def add_comment(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
+    if request.user != post.author:
+        post = get_object_or_404(
+            filter_published(Post.objects.all()), pk=post_id)
     form = CommentForm(request.POST or None)
     if form.is_valid():
         comment = form.save(commit=False)
         comment.author = request.user
         comment.post = post
         comment.save()
-    return redirect('blog:post_detail', id=post_id)
+        return redirect('blog:post_detail', id=post_id)
+    comments = post.comments.select_related('author')
+    context = {
+        'post': post,
+        'comments': comments,
+        'form': form,
+    }
+    return render(request, 'blog/detail.html', context)
 
 
 @login_required
@@ -111,7 +128,10 @@ def edit_comment(request, post_id, comment_id):
         return redirect('blog:post_detail', id=post_id)
     form = CommentForm(request.POST or None, instance=comment)
     if form.is_valid():
-        form.save()
+        if form.has_changed():
+            comment = form.save(commit=False)
+            comment.edited_at = timezone.now()
+            comment.save(update_fields=['text', 'edited_at'])
         return redirect('blog:post_detail', id=post_id)
     context = {'form': form, 'comment': comment}
     return render(request, 'blog/comment.html', context)

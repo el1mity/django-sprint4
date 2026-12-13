@@ -4,12 +4,29 @@ from .models import Category, Location, Post, Comment
 admin.site.empty_value_display = 'Не задано'
 
 
+@admin.action(description='Скрыть выбранные')
+def make_unpublished(modeladmin, request, queryset):
+    if modeladmin.model == Post:
+        queryset.update(is_published=False, is_hidden_by_admin=True)
+    else:
+        queryset.update(is_published=False)
+
+@admin.action(description='Опубликовать выбранные')
+def make_published(modeladmin, request, queryset):
+    if modeladmin.model == Post:
+        queryset.update(is_published=True, is_hidden_by_admin=False)
+    else:
+        queryset.update(is_published=True)
+
+
 class CategoryAdmin(admin.ModelAdmin):
     list_display = (
         'is_published',
         'title',
         'slug'
     )
+    list_per_page = 10
+    actions = [make_published, make_unpublished]
 
 
 class LocationAdmin(admin.ModelAdmin):
@@ -17,6 +34,8 @@ class LocationAdmin(admin.ModelAdmin):
         'is_published',
         'name'
     )
+    list_per_page = 10
+    actions = [make_published, make_unpublished]
 
 
 class PostAdmin(admin.ModelAdmin):
@@ -26,11 +45,19 @@ class PostAdmin(admin.ModelAdmin):
         'category',
         'is_published',
         'title',
+        'is_hidden_by_admin',
+        'is_hidden_by_author',
+        'edited_at'
     )
+    list_filter = ('is_published', 'is_hidden_by_admin', 'category')
+    list_per_page = 10
+    actions = [make_published, make_unpublished]
 
 
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ('post', 'author', 'created_at')
+    list_display = ('post', 'author', 'text', 'created_at')
+    list_filter = ('author', 'created_at')
+    list_per_page = 10
 
 
 admin.site.register(Post, PostAdmin)

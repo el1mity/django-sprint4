@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth import get_user_model
 from core.models import MyBaseModel
+from django.utils import timezone
 
 User = get_user_model()
 
@@ -36,10 +37,13 @@ class Post(MyBaseModel):
     title = models.CharField(max_length=256, verbose_name='Заголовок')
     text = models.TextField(verbose_name='Текст')
     pub_date = models.DateTimeField(
+        default=timezone.now, blank=True,
         verbose_name='Дата и время публикации',
         help_text='Если установить дату и '
         'время в будущем — можно делать отложенные публикации.'
     )
+    edited_at = models.DateTimeField('Дата последнего изменения',
+                                     null=True, blank=True)
     author = models.ForeignKey(User, on_delete=models.CASCADE,
                                verbose_name='Автор публикации')
     location = models.ForeignKey(
@@ -57,6 +61,10 @@ class Post(MyBaseModel):
         null=True,
         verbose_name='Изображение'
     )
+    is_hidden_by_author = models.BooleanField(
+        default=False, verbose_name='Скрыто автором')
+    is_hidden_by_admin = models.BooleanField(
+        default=False, verbose_name='Скрыто админом')
 
     class Meta:
         verbose_name = 'публикация'
