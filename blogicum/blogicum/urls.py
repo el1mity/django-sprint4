@@ -10,6 +10,7 @@ urlpatterns = [
     path('pages/', include('pages.urls')),
     path('', include('blog.urls')),
     path('auth/registration/', views.registration, name='registration'),
+    path('auth/logout/', views.logout_view, name='logout'),
     path('auth/', include('django.contrib.auth.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

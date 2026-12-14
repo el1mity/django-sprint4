@@ -14,7 +14,8 @@ def make_unpublished(modeladmin, request, queryset):
 @admin.action(description='Опубликовать выбранные')
 def make_published(modeladmin, request, queryset):
     if modeladmin.model == Post:
-        queryset.update(is_published=True, is_hidden_by_admin=False)
+        queryset.update(is_published=True, is_hidden_by_admin=False,
+                        is_hidden_by_author=False)
     else:
         queryset.update(is_published=True)
 

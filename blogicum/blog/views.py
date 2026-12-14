@@ -6,6 +6,7 @@ from .forms import RegistrationForm, PostForm, CommentForm, ProfileEditForm
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
+from django.contrib.auth import logout
 
 User = get_user_model()
 
@@ -128,10 +129,7 @@ def edit_comment(request, post_id, comment_id):
         return redirect('blog:post_detail', id=post_id)
     form = CommentForm(request.POST or None, instance=comment)
     if form.is_valid():
-        if form.has_changed():
-            comment = form.save(commit=False)
-            comment.edited_at = timezone.now()
-            comment.save(update_fields=['text', 'edited_at'])
+        form.save()
         return redirect('blog:post_detail', id=post_id)
     context = {'form': form, 'comment': comment}
     return render(request, 'blog/comment.html', context)
@@ -152,6 +150,7 @@ def delete_comment(request, post_id, comment_id):
 def filter_published(queryset):
     now = timezone.now()
     return queryset.filter(is_published=True,
+                           is_hidden_by_author=False,
                            category__is_published=True,
                            pub_date__lte=now)
 
@@ -198,3 +197,8 @@ def category_posts(request, category_slug):
     page_obj = paginator.get_page(page_number)
     context = {'page_obj': page_obj, 'category': category}
     return render(request, 'blog/category.html', context)
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('blog:index')
