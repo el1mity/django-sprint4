@@ -12,7 +12,7 @@
           {% if post.is_hidden_by_admin %}
             <p class="text-danger">Пост снят с публикации админом</p>
           {% elif post.is_hidden_by_author %}
-            <p class="text-warning">Скрытый пост (виден только вам)</p>
+            <p class="text-warning">Черновик (виден только вам)</p>
           {% elif not post.category.is_published %}
             <p class="text-danger">Выбранная категория снята с публикации админом</p>
           {% endif %}

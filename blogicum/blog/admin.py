@@ -22,20 +22,22 @@ def make_published(modeladmin, request, queryset):
 
 class CategoryAdmin(admin.ModelAdmin):
     list_display = (
-        'is_published',
         'title',
+        'is_published',
         'slug'
     )
     list_per_page = 10
+    list_editable = ('is_published',)
     actions = [make_published, make_unpublished]
 
 
 class LocationAdmin(admin.ModelAdmin):
     list_display = (
-        'is_published',
-        'name'
+        'name',
+        'is_published'
     )
     list_per_page = 10
+    list_editable = ('is_published',)
     actions = [make_published, make_unpublished]
 
 
@@ -52,6 +54,7 @@ class PostAdmin(admin.ModelAdmin):
     )
     list_filter = ('is_published', 'is_hidden_by_admin', 'category')
     list_per_page = 10
+    list_editable = ('is_published',)
     actions = [make_published, make_unpublished]
 
 
