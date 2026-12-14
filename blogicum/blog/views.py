@@ -64,7 +64,6 @@ def create_post(request):
     if form.is_valid():
         post = form.save(commit=False)
         post.author = request.user
-        post.is_hidden_by_author = not form.cleaned_data['is_published']
         post.save()
         return redirect('blog:profile', username=request.user.username)
     return render(request, 'blog/create.html', {'form': form})
@@ -75,13 +74,12 @@ def edit_post(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
     if request.user != post.author:
         return redirect('blog:post_detail', id=post_id)
-    if post.is_hidden_by_admin:
+    if not post.is_published:
         return redirect('blog:post_detail', id=post_id)
     form = PostForm(request.POST or None, request.FILES or None, instance=post)
     if form.is_valid():
         if form.has_changed():
             post = form.save(commit=False)
-            post.is_hidden_by_author = not form.cleaned_data['is_published']
             post.edited_at = timezone.now()
             post.save()
         return redirect('blog:post_detail', id=post_id)
@@ -150,7 +148,7 @@ def delete_comment(request, post_id, comment_id):
 def filter_published(queryset):
     now = timezone.now()
     return queryset.filter(is_published=True,
-                           is_hidden_by_author=False,
+                           is_draft=False,
                            category__is_published=True,
                            pub_date__lte=now)
 

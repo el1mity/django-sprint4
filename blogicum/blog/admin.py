@@ -6,18 +6,12 @@ admin.site.empty_value_display = 'Не задано'
 
 @admin.action(description='Скрыть выбранные')
 def make_unpublished(modeladmin, request, queryset):
-    if modeladmin.model == Post:
-        queryset.update(is_published=False, is_hidden_by_admin=True)
-    else:
-        queryset.update(is_published=False)
+    queryset.update(is_published=False)
+
 
 @admin.action(description='Опубликовать выбранные')
 def make_published(modeladmin, request, queryset):
-    if modeladmin.model == Post:
-        queryset.update(is_published=True, is_hidden_by_admin=False,
-                        is_hidden_by_author=False)
-    else:
-        queryset.update(is_published=True)
+    queryset.update(is_published=True)
 
 
 class CategoryAdmin(admin.ModelAdmin):
@@ -28,6 +22,7 @@ class CategoryAdmin(admin.ModelAdmin):
     )
     list_per_page = 10
     list_editable = ('is_published',)
+    list_display_links = ('title',)
     actions = [make_published, make_unpublished]
 
 
@@ -38,6 +33,7 @@ class LocationAdmin(admin.ModelAdmin):
     )
     list_per_page = 10
     list_editable = ('is_published',)
+    list_display_links = ('name',)
     actions = [make_published, make_unpublished]
 
 
@@ -48,13 +44,11 @@ class PostAdmin(admin.ModelAdmin):
         'category',
         'is_published',
         'title',
-        'is_hidden_by_admin',
-        'is_hidden_by_author',
+        'is_draft',
         'edited_at'
     )
-    list_filter = ('is_published', 'is_hidden_by_admin', 'category')
+    list_filter = ('is_published', 'is_draft', 'category')
     list_per_page = 10
-    list_editable = ('is_published',)
     actions = [make_published, make_unpublished]
 
 

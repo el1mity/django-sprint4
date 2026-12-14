@@ -45,7 +45,7 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = (
             'title', 'text', 'pub_date',
-            'location', 'category', 'image', 'is_published')
+            'location', 'category', 'image', 'is_draft')
         widgets = {
             'pub_date': forms.DateTimeInput(
                 attrs={'type': 'datetime-local'},
@@ -68,15 +68,16 @@ class PostForm(forms.ModelForm):
                 return old_date
         if pub_date is None:
             return timezone.now()
-        if pub_date < timezone.now():
-            raise forms.ValidationError(
-                'Нельзя указывать дату публикации в прошлом.')
+        # округляем до минут для сравнения
+        now = timezone.now().replace(second=0, microsecond=0)
+        if pub_date.replace(second=0, microsecond=0) < now:
+            raise forms.ValidationError('Нельзя указывать дату публикации в прошлом.')
         return pub_date
 
     def clean(self):
         cleaned_data = super().clean()
-        is_published = cleaned_data.get('is_published')
-        if self.instance.pk and self.instance.is_hidden_by_admin and is_published:
+        is_draft = cleaned_data.get('is_draft')
+        if self.instance.pk and not self.instance.is_published and not is_draft:
             raise forms.ValidationError(
                 'Этот пост скрыт администратором. Вы не можете его опубликовать.')
         return cleaned_data

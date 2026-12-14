@@ -61,10 +61,10 @@ class Post(MyBaseModel):
         null=True,
         verbose_name='Изображение'
     )
-    is_hidden_by_author = models.BooleanField(
-        default=False, verbose_name='Скрыто автором')
-    is_hidden_by_admin = models.BooleanField(
-        default=False, verbose_name='Скрыто админом')
+    is_draft = models.BooleanField(
+        default=False, verbose_name='Черновик',
+        help_text='Отметьте, чтобы скрыть публикацию от других пользователей.'
+    )
 
     class Meta:
         verbose_name = 'публикация'
